@@ -1,0 +1,216 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Inscription - Vélopartage{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sidebar,
+    .topbar {
+        display: none !important;
+    }
+
+    .main-wrapper {
+        margin-left: 0 !important;
+    }
+
+    body {
+        background: url('https://images.unsplash.com/photo-1471506480208-91b3a4cc78be?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.6) 100%);
+        z-index: 0;
+    }
+
+    .dashboard-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 440px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+        padding: 48px 40px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 36px;
+    }
+
+    .login-logo {
+        width: 68px;
+        height: 68px;
+        background: linear-gradient(135deg, var(--success), #34d399);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #fff;
+        margin: 0 auto 20px;
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+
+    .login-header h2 {
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 6px;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+    }
+
+    .login-header p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.82rem;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-input {
+        width: 100%;
+        background: rgba(248, 250, 252, 0.8);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 13px 16px;
+        font-size: 0.95rem;
+        transition: var(--transition);
+        font-family: inherit;
+        color: var(--text-dark);
+    }
+
+    .form-input:focus {
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-bg);
+        outline: none;
+    }
+
+    .form-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        border: none;
+        width: 100%;
+        margin-top: 8px;
+        transition: var(--transition);
+        font-family: inherit;
+        font-size: 0.95rem;
+        cursor: pointer;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(79, 70, 229, 0.35);
+    }
+
+    .helptext {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: block;
+        line-height: 1.5;
+    }
+
+    .helptext ul {
+        padding-left: 16px;
+        margin: 4px 0 0;
+    }
+
+    .errorlist {
+        color: var(--danger);
+        list-style: none;
+        padding: 0;
+        font-size: 0.78rem;
+        margin-top: 6px;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 28px;
+    }
+
+    .login-footer p {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+
+    .login-footer a {
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    <div class="login-header">
+        <div class="login-logo"><i class="fa-solid fa-user-plus"></i></div>
+        <h2>Créer un compte</h2>
+        <p>Rejoignez l'équipe Vélopartage</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label-custom">{{ field.label }}</label>
+            <input type="{% if 'password' in field.name %}password{% else %}text{% endif %}" name="{{ field.name }}"
+                id="{{ field.id_for_label }}" class="form-input"
+                placeholder="{% if 'password' in field.name %}•••••••••{% else %}Entrez {{ field.label|lower }}{% endif %}"
+                {% if forloop.first %}autofocus{% endif %} required>
+            {% if field.help_text %}
+            <span class="helptext">{{ field.help_text|safe }}</span>
+            {% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-register">
+            <i class="fa-solid fa-user-check me-2"></i>S'inscrire
+        </button>
+    </form>
+
+    <div class="login-footer">
+        <p>Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+    </div>
+</div>
+{% endblock %}

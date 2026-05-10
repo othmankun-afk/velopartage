@@ -1,0 +1,113 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Modifier {{ velo.identifiant }} - Vélopartage{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Modifier Vélo</h1>
+        <p class="text-muted m-0">Fiche technique du vélo <strong>{{ velo.identifiant }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'gestion_parc' %}" class="btn btn-white shadow-sm px-4 rounded-pill fw-bold">
+            <i class="fa-solid fa-arrow-left me-2"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-0 overflow-hidden">
+            <div class="p-4 bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-800 m-0"><i class="fa-solid fa-bicycle me-2"></i>Détails du Vélo</h5>
+                <span class="badge-status {% if velo.statut == 'En station' %}status-green{% elif velo.statut == 'En cours de trajet' %}status-blue{% elif velo.statut == 'Batterie faible' %}status-yellow{% else %}status-red{% endif %}">
+                    {{ velo.statut }}
+                </span>
+            </div>
+            
+            <form method="POST" class="p-4">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <label class="form-label small fw-700 text-muted">NUMÉRO DE SÉRIE</label>
+                        {{ form.identifiant }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">TYPE DE VÉLO</label>
+                        {{ form.type_velo }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">NIVEAU DE BATTERIE (%)</label>
+                        <div class="input-group">
+                            {{ form.batterie_pourcent }}
+                            <span class="input-group-text border-0 bg-light">%</span>
+                        </div>
+                        <div class="progress mt-2" style="height: 6px; border-radius: 10px; background: #e2e8f0;">
+                            <div id="batteryPreview" class="progress-bar {% if velo.batterie_pourcent <= 20 %}bg-danger{% elif velo.batterie_pourcent <= 50 %}bg-warning{% else %}bg-success{% endif %}"
+                                style="width: {{ velo.batterie_pourcent }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">STATION ASSIGNÉE</label>
+                        {{ form.station }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">STATUT OPÉRATIONNEL</label>
+                        {{ form.statut }}
+                    </div>
+                </div>
+
+                <!-- History -->
+                {% if velo.interventions.count > 0 %}
+                <div class="mt-5 pt-4 border-top">
+                    <h6 class="fw-800 mb-3 text-primary"><i class="fa-solid fa-history me-2"></i>Historique des Interventions</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <thead>
+                                <tr class="text-muted small fw-700">
+                                    <th>DATE</th>
+                                    <th>TECHNICIEN</th>
+                                    <th>DESCRIPTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inter in velo.interventions.all %}
+                                <tr>
+                                    <td class="small fw-600">{{ inter.date_reparation|date:"d/m/Y" }}</td>
+                                    <td class="small fw-600 text-primary">{{ inter.technicien }}</td>
+                                    <td class="small text-muted">{{ inter.description_panne|truncatewords:15 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" onclick="window.history.back()">Annuler</button>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold shadow-sm">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const batteryInput = document.getElementById('id_batterie_pourcent');
+    const batteryPreview = document.getElementById('batteryPreview');
+    if (batteryInput && batteryPreview) {
+        batteryInput.addEventListener('input', function () {
+            const val = parseInt(this.value) || 0;
+            batteryPreview.style.width = val + '%';
+            batteryPreview.className = 'progress-bar ' + (val <= 20 ? 'bg-danger' : val <= 50 ? 'bg-warning' : 'bg-success');
+        });
+    }
+</script>
+{% endblock %}

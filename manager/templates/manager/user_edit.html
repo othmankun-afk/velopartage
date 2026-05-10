@@ -1,0 +1,38 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Modifier l'utilisateur - Vélopartage{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Modifier Profil</h1>
+        <p class="text-muted m-0">Mise à jour des informations pour <strong>{{ user_to_edit.username }}</strong></p>
+    </div>
+    <a href="{% url 'utilisateurs' %}" class="btn btn-white shadow-sm px-4 rounded-pill fw-bold">
+        <i class="fa-solid fa-arrow-left me-2"></i> Retour
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-4 text-center">
+                    <div class="user-avatar mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem; background: linear-gradient(135deg, #6366f1, #a855f7); border: none;">
+                        {{ user_to_edit.username|first|upper }}
+                    </div>
+                </div>
+                
+                {{ form.as_p }}
+                
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary py-3 fw-bold rounded-pill shadow-sm">
+                        Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

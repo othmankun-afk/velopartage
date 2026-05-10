@@ -1,0 +1,82 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Modifier {{ station.nom_station }} - Vélopartage{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Modifier Station</h1>
+        <p class="text-muted m-0">Configuration de la station <strong>{{ station.nom_station }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'inventaire_stations' %}" class="btn btn-white shadow-sm px-4 rounded-pill fw-bold">
+            <i class="fa-solid fa-arrow-left me-2"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-0 overflow-hidden">
+            <div class="p-4 bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-800 m-0"><i class="fa-solid fa-building me-2"></i>Détails de la Station</h5>
+                <span class="badge bg-white text-primary rounded-pill px-3 fw-bold">{{ station.velos.count }} / {{ station.capacite_bornes }} bornes</span>
+            </div>
+            
+            <form method="POST" class="p-4">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">NOM DE LA STATION</label>
+                        {{ form.nom_station }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-700 text-muted">QUARTIER</label>
+                        {{ form.quartier }}
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label class="form-label small fw-700 text-muted">ADRESSE COMPLÈTE</label>
+                        {{ form.adresse }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-700 text-muted">CAPACITÉ (BORNES)</label>
+                        {{ form.capacite_bornes }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-700 text-muted">LATITUDE</label>
+                        {{ form.latitude }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-700 text-muted">LONGITUDE</label>
+                        {{ form.longitude }}
+                    </div>
+                </div>
+
+                <!-- Vélos in station -->
+                {% if station.velos.count > 0 %}
+                <div class="mt-5 pt-4 border-top">
+                    <h6 class="fw-800 mb-3 text-primary"><i class="fa-solid fa-bicycle me-2"></i>Vélos en borne ({{ station.velos.count }})</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for velo in station.velos.all %}
+                        <a href="{% url 'velo_edit' velo.id %}" class="badge bg-light text-primary border rounded-pill px-3 py-2 text-decoration-none fw-700">
+                            {{ velo.identifiant }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" onclick="window.history.back()">Annuler</button>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold shadow-sm">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Stations - Velib' Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Inventaire des Stations</h1>
+        <p class="text-muted m-0">Cartographie et capacité du réseau de bornes</p>
+    </div>
+    <div class="d-flex gap-3">
+        <a href="{% url 'station_add' %}" class="btn btn-primary shadow-sm px-4 d-flex align-items-center gap-2"
+            style="height: 48px; border-radius: 100px; font-weight: 600;">
+            <i class="fa-solid fa-plus"></i> Nouvelle Station
+        </a>
+    </div>
+</div>
+
+<!-- ——— STATS SUMMARY ——— -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: var(--primary-bg); color: var(--primary-dark);">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="h3 fw-800 mb-0">{{ total_stations }}</div>
+            <div class="text-muted small fw-600 text-uppercase">Total Stations</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #ecfdf5; color: #10b981;"><i
+                    class="fa-solid fa-circle-check"></i></div>
+            <div class="h3 fw-800 mb-0">{{ total_capacite }}</div>
+            <div class="text-muted small fw-600 text-uppercase">Capacité Totale</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #eff6ff; color: #3b82f6;"><i
+                    class="fa-solid fa-bicycle"></i></div>
+            <div class="h3 fw-800 mb-0">{{ total_velos_en_station }}</div>
+            <div class="text-muted small fw-600 text-uppercase">Vélos en Bornes</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ——— MAP ——— -->
+    <div class="col-lg-5">
+        <div class="glass-card p-0 overflow-hidden" style="height: 100%;">
+            <div id="map" style="height: 100%; min-height: 500px;"></div>
+        </div>
+    </div>
+
+    <!-- ——— STATIONS TABLE ——— -->
+    <div class="col-lg-7">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-800 m-0">Liste des Stations</h5>
+                <form method="GET" action="" class="position-relative">
+                    <i
+                        class="fa-solid fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" name="q" class="form-control ps-5 border-0 bg-light" placeholder="Rechercher..."
+                        value="{{ request.GET.q }}" style="border-radius: 100px; width: 220px; height: 40px;">
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="glass-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Quartier</th>
+                            <th>Occupation</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in stations %}
+                        <tr>
+                            <td>
+                                <div class="fw-800 text-dark">{{ s.nom_station }}</div>
+                                <div class="text-muted small">{{ s.adresse|default:"Paris" }}</div>
+                            </td>
+                            <td><span class="badge bg-light text-muted rounded-pill border px-3 fw-600">{{ s.quartier }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="progress flex-grow-1"
+                                        style="height: 6px; width: 80px; border-radius: 10px;">
+                                        <div class="progress-bar {% if s.velo_count >= s.capacite_bornes %}bg-danger{% elif s.velo_count > 2 %}bg-success{% else %}bg-warning{% endif %}"
+                                            style="width: {% widthratio s.velo_count s.capacite_bornes 100 %}%"></div>
+                                    </div>
+                                    <span class="fw-800" style="font-size: 0.85rem;">{{ s.velo_count }}/{{ s.capacite_bornes }}</span>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-link p-0 text-muted" type="button" data-bs-toggle="dropdown">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-2 rounded-4">
+                                        <li><a class="dropdown-item py-2"
+                                                href="{% url 'station_edit' s.id %}"><i
+                                                    class="fa-solid fa-pen me-2 text-primary"></i> Editer</a></li>
+                                        <li><a class="dropdown-item py-2"
+                                                href="{% url 'dashboard' %}?search_station={{ s.nom_station }}"><i
+                                                    class="fa-solid fa-eye me-2 text-success"></i> Voir vélos</a></li>
+                                        <li>
+                                            <form action="{% url 'station_delete' s.id %}" method="POST">
+                                                {% csrf_token %}
+                                                <button type="submit" class="dropdown-item py-2 text-danger" onclick="return confirm('Confirmer la suppression ?');">
+                                                    <i class="fa-solid fa-trash me-2"></i> Supprimer
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const map = L.map('map', {
+        zoomControl: false,
+        attributionControl: false
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+    const markers = [];
+    {% for s in stations %}
+    {% if s.latitude and s.longitude %}
+    markers.push([{{ s.latitude }}, {{ s.longitude }}]);
+    L.circleMarker([{{ s.latitude }}, {{ s.longitude }}], {
+        radius: 10,
+        fillColor: "{% if s.velo_count == 0 %}#ef4444{% elif s.velo_count >= s.capacite_bornes %}#f59e0b{% else %}#10b981{% endif %}",
+        color: "#fff", weight: 3, opacity: 1, fillOpacity: 1
+    }).addTo(map).bindPopup(`
+        <div style="font-family: 'Inter', sans-serif; padding: 5px;">
+            <div style="font-weight: 800; font-size: 1rem; color: #1e293b;">{{ s.nom_station|escapejs }}</div>
+            <div style="color: #64748b; font-size: 0.8rem; margin-bottom: 5px;">{{ s.quartier|escapejs }}</div>
+            <div style="font-weight: 700;">Vélos: {{ s.velo_count }}/{{ s.capacite_bornes }}</div>
+        </div>
+    `);
+    {% endif %}
+    {% endfor %}
+
+    if (markers.length > 0) {
+        map.fitBounds(L.latLngBounds(markers), { padding: [50, 50] });
+    } else {
+        map.setView([48.8566, 2.3522], 12);
+    }
+</script>
+{% endblock %}

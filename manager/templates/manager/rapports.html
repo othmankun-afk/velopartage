@@ -1,0 +1,106 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Rapports - Vélopartage{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Rapports & Statistiques
+        </h1>
+        <p class="text-muted m-0">Analyse de la performance et de l'état du réseau</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="glass-card">
+            <h5 class="fw-800 mb-4"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Composition de la Flotte</h5>
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="p-4 rounded-4 text-center" style="background: #eff6ff;">
+                        <i class="fa-solid fa-gear fa-2x text-primary mb-3"></i>
+                        <div class="h3 fw-800 mb-0">{{ mecaniques }}</div>
+                        <div class="text-muted small fw-700">MÉCANIQUES</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-4 rounded-4 text-center" style="background: #fffbeb;">
+                        <i class="fa-solid fa-bolt fa-2x text-warning mb-3"></i>
+                        <div class="h3 fw-800 mb-0">{{ electriques }}</div>
+                        <div class="text-muted small fw-700">ÉLECTRIQUES</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="small fw-700">Proportion Électrique</span>
+                    <span class="small fw-800 text-primary">{{ pct_electrique }}%</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 10px; background: #e2e8f0;">
+                    <div class="progress-bar bg-warning" style="width: {{ pct_electrique }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-card">
+            <h5 class="fw-800 mb-4"><i class="fa-solid fa-chart-bar me-2 text-success"></i>État Global</h5>
+            {% for status in statut_distribution %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-700">{{ status.statut }}</span>
+                    <span class="small fw-800 text-muted">{{ status.count }} vélos</span>
+                </div>
+                <div class="progress" style="height: 8px; border-radius: 10px; background: #f1f5f9;">
+                    <div class="progress-bar {% if status.statut == 'En station' %}bg-success{% elif status.statut == 'En cours de trajet' %}bg-primary{% else %}bg-danger{% endif %}"
+                        style="width: {% if total_velos %}{% widthratio status.count total_velos 100 %}{% else %}0{% endif %}%">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-5">
+    <h5 class="fw-800 mb-4"><i class="fa-solid fa-building me-2 text-danger"></i>Occupation des Stations</h5>
+    <div class="table-responsive">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Station</th>
+                    <th>Quartier</th>
+                    <th>Taux d'occupation</th>
+                    <th>Capacité</th>
+                    <th>État</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in station_stats %}
+                <tr>
+                    <td class="fw-800">{{ s.nom_station }}</td>
+                    <td class="text-muted small fw-600">{{ s.quartier }}</td>
+                    <td style="width: 300px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="progress flex-grow-1" style="height: 8px; border-radius: 10px;">
+                                <div class="progress-bar {% if s.taux >= 90 %}bg-danger{% elif s.taux >= 60 %}bg-warning{% else %}bg-success{% endif %}"
+                                    style="width: {{ s.taux }}%"></div>
+                            </div>
+                            <span class="fw-800" style="font-size: 0.85rem; min-width: 40px;">{{ s.taux }}%</span>
+                        </div>
+                    </td>
+                    <td><span class="fw-700">{{ s.velo_count }} / {{ s.capacite_bornes }}</span></td>
+                    <td>
+                        <span
+                            class="badge-status {% if s.taux >= 90 %}status-red{% elif s.taux >= 60 %}status-yellow{% else %}status-green{% endif %}">
+                            {% if s.taux >= 90 %}Saturée{% elif s.taux >= 60 %}Chargée{% else %}Optimale{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

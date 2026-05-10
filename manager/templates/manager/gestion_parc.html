@@ -1,0 +1,223 @@
+{% extends "manager/base.html" %}
+
+{% block title %}Gestion du Parc - Velib' Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-800 mb-1" style="letter-spacing: -0.03em; color: var(--primary-dark);">Gestion du Parc</h1>
+        <p class="text-muted m-0">Inventaire détaillé et état technique de la flotte</p>
+    </div>
+    <div class="d-flex gap-3">
+        <a href="{% url 'velo_add' %}" class="btn btn-primary shadow-sm px-4 d-flex align-items-center gap-2"
+            style="height: 48px; border-radius: 100px; font-weight: 600;">
+            <i class="fa-solid fa-plus"></i> Nouveau Vélo
+        </a>
+    </div>
+</div>
+
+<!-- ——— STATS SUMMARY ——— -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #eff6ff; color: #3b82f6;"><i
+                    class="fa-solid fa-bicycle"></i></div>
+            <div class="h3 fw-800 mb-0">{{ total_velos }}</div>
+            <div class="text-muted small fw-600 text-uppercase">Total Flotte</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #ecfdf5; color: #10b981;"><i
+                    class="fa-solid fa-circle-check"></i></div>
+            <div class="h3 fw-800 mb-0">{{ en_station }}</div>
+            <div class="text-muted small fw-600 text-uppercase">En station</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #fffbeb; color: #f59e0b;"><i
+                    class="fa-solid fa-battery-half"></i></div>
+            <div class="h3 fw-800 mb-0">{{ batterie_faible }}</div>
+            <div class="text-muted small fw-600 text-uppercase">Batterie Faible</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-4">
+            <div class="stat-icon-new mx-auto mb-3" style="background: #fef2f2; color: #ef4444;"><i
+                    class="fa-solid fa-tools"></i></div>
+            <div class="h3 fw-800 mb-0">{{ en_reparation }}</div>
+            <div class="text-muted small fw-600 text-uppercase">En réparation</div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <h5 class="fw-800 m-0">Inventaire de la Flotte</h5>
+            <span class="badge bg-light text-primary border rounded-pill px-3">{{ velos|length }} vélos au total</span>
+        </div>
+        <form method="GET" action="" class="position-relative">
+            <i class="fa-solid fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input type="text" name="q" class="form-control ps-5 border-0 bg-light"
+                placeholder="Rechercher par N° Série..." value="{{ request.GET.q }}"
+                style="border-radius: 100px; width: 300px; height: 44px;">
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>N° Série</th>
+                    <th>Type de Vélo</th>
+                    <th>État Batterie</th>
+                    <th>Localisation Actuelle</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for velo in velos %}
+                <tr>
+                    <td class="fw-800 text-primary">{{ velo.identifiant }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px; background: {% if velo.type_velo == 'Electrique' %}#fffbeb{% else %}#f1f5f9{% endif %};">
+                                <i
+                                    class="fa-solid {% if velo.type_velo == 'Electrique' %}fa-bolt text-warning{% else %}fa-gear text-secondary{% endif %}"></i>
+                            </div>
+                            <span class="fw-600">{{ velo.type_velo }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="progress flex-grow-1"
+                                style="height: 8px; width: 100px; border-radius: 10px; background: #e2e8f0;">
+                                <div class="progress-bar {% if velo.batterie_pourcent <= 20 %}bg-danger{% elif velo.batterie_pourcent <= 50 %}bg-warning{% else %}bg-success{% endif %}"
+                                    style="width: {{ velo.batterie_pourcent }}%; box-shadow:  0 0 10px rgba(0,0,0,0.1);">
+                                </div>
+                            </div>
+                            <span class="fw-800 text-dark" style="font-size: 0.85rem;">{{ velo.batterie_pourcent
+                                }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if velo.station %}
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-danger" style="font-size: 0.8rem;"></i>
+                            <span class="fw-500">{{ velo.station.nom_station }}</span>
+                        </div>
+                        {% else %}
+                        <span class="badge bg-light text-muted border px-3">En circulation</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span
+                            class="badge-status {% if velo.statut == 'En station' %}status-green{% elif velo.statut == 'En cours de trajet' %}status-blue{% elif velo.statut == 'Batterie faible' %}status-yellow{% else %}status-red{% endif %}">
+                            {{ velo.statut }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="dropdown">
+                            <button class="btn btn-link p-0 text-muted" type="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-2 rounded-4">
+                                <li><a class="dropdown-item py-2" href="{% url 'velo_edit' velo.id %}"><i
+                                            class="fa-solid fa-pen me-2 text-primary"></i> Modifier l'unité</a></li>
+                                <li><button class="dropdown-item py-2" data-bs-toggle="modal"
+                                        data-bs-target="#modalMaintenance" data-velo-id="{{ velo.id }}"><i
+                                            class="fa-solid fa-tools me-2 text-warning"></i> Déclarer panne</button>
+                                </li>
+                                <li>
+                                    <form action="{% url 'velo_delete' velo.id %}" method="POST" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item py-2 text-danger"
+                                            onclick="return confirm('Confirmer la suppression ?');">
+                                            <i class="fa-solid fa-trash me-2"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="fa-solid fa-bicycle fs-1 mb-3 d-block opacity-25"></i>
+                            <p class="h5 fw-bold">Aucun vélo trouvé</p>
+                            <p class="small">Essayez de modifier vos critères de recherche</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block modals %}
+<!-- ——— MODAL MAINTENANCE ——— -->
+<div class="modal fade" id="modalMaintenance" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-800"><i class="fa-solid fa-screwdriver-wrench me-2 text-warning"></i>Nouvelle
+                    Intervention</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'intervention_add' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-700 text-muted">VÉLO CONCERNÉ</label>
+                        <select name="velo" id="modal_velo_select" class="form-select border-0 bg-light py-2"
+                            style="border-radius: 12px;" required>
+                            {% for v in velos %}
+                            <option value="{{ v.id }}">{{ v.identifiant }} ({{ v.statut }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-700 text-muted">DESCRIPTION DE LA PANNE</label>
+                        <textarea name="description_panne" class="form-control border-0 bg-light" rows="3"
+                            style="border-radius: 12px;" placeholder="Détaillez le problème constaté..."
+                            required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-700 text-muted">DATE D'INTERVENTION</label>
+                        <input type="datetime-local" name="date_reparation" class="form-control border-0 bg-light"
+                            style="border-radius: 12px;" required value="{{ now|date:'Y-m-d' }}T{{ now|date:'H:i' }}">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold"
+                        data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-warning px-4 rounded-pill fw-bold">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const maintenanceModal = document.getElementById('modalMaintenance');
+    if (maintenanceModal) {
+        maintenanceModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const veloId = button.getAttribute('data-velo-id');
+            const select = maintenanceModal.querySelector('#modal_velo_select');
+            if (veloId) select.value = veloId;
+        });
+    }
+</script>
+{% endblock %}
